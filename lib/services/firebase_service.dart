@@ -9,7 +9,7 @@ class FirebaseService with ListenableServiceMixin {
 
   final logger = getLogger('FirebaseService');
 
-  get lessons => _appLessons;
+  List<Lesson> get lessons => _appLessons;
   get _appLessonsRef => FirebaseFirestore.instance.collection('lessons');
 
   FirebaseService() {
@@ -18,13 +18,17 @@ class FirebaseService with ListenableServiceMixin {
     ]);
   }
 
-  refreshLessons() async {
-    _appLessons.clear();
-    await _appLessonsRef.get().then((querySnapshot) {
+  Future<void> refreshLessons() async {
+    try {
+      final querySnapshot = await _appLessonsRef.get();
+      _appLessons.clear();
       for (var docSnapshot in querySnapshot.docs) {
-        Lesson lesson = Lesson.fromJson(docSnapshot.data());
-        _appLessons.add(lesson);
+        _appLessons.add(Lesson.fromJson(docSnapshot.data()));
       }
-    });
+      notifyListeners();
+    } catch (e) {
+      logger.e('Failed to refresh lessons: $e');
+      rethrow;
+    }
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
 
+import '../../../models/lesson.dart';
 import 'dashboard_viewmodel.dart';
 
 class DashboardView extends StackedView<DashboardViewModel> {
@@ -14,11 +15,57 @@ class DashboardView extends StackedView<DashboardViewModel> {
   ) {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
-      body: Container(
-        padding: const EdgeInsets.only(left: 25.0, right: 25.0),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 25.0),
+          child: _body(context, viewModel),
+        ),
       ),
     );
   }
+
+  Widget _body(BuildContext context, DashboardViewModel viewModel) {
+    if (viewModel.isBusy) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (viewModel.error != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(viewModel.error!, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: viewModel.onRefresh,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (viewModel.lessons.isEmpty) {
+      return const Center(child: Text('No lessons available yet'));
+    }
+
+    return RefreshIndicator(
+      onRefresh: viewModel.onRefresh,
+      child: ListView.builder(
+        itemCount: viewModel.lessons.length,
+        itemBuilder: (context, index) {
+          final Lesson lesson = viewModel.lessons[index];
+          return ListTile(
+            title: Text(lesson.topicName),
+            onTap: null,
+          );
+        },
+      ),
+    );
+  }
+
+  @override
+  void onViewModelReady(DashboardViewModel viewModel) => viewModel.init();
 
   @override
   DashboardViewModel viewModelBuilder(
