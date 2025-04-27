@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:stacked/stacked.dart';
 import 'package:stacked_services/stacked_services.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
@@ -17,6 +18,10 @@ class SplashViewModel extends BaseViewModel {
       androidProvider: AndroidProvider.debug,
     );
 
-    _navigationService.replaceWithDashboardView();
+    if (FirebaseAuth.instance.currentUser == null) {
+      _navigationService.replaceWithLoginView();
+    } else {
+      _navigationService.replaceWithDashboardView();
+    }
   }
 }
