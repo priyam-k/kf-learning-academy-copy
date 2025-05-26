@@ -10,6 +10,7 @@ import '../services/firebase_service.dart';
 import '../ui/bottom_sheets/notice/notice_sheet.dart';
 import '../ui/dialogs/info_alert/info_alert_dialog.dart';
 import 'package:kfla/ui/views/dashboard/dashboard_view.dart';
+import 'package:kfla/ui/views/lesson_detail/lesson_detail_view.dart';
 // @stacked-import
 
 @StackedApp(
@@ -19,6 +20,7 @@ import 'package:kfla/ui/views/dashboard/dashboard_view.dart';
     MaterialRoute(page: SmsLoginView),
     MaterialRoute(page: PhoneLoginView),
     MaterialRoute(page: DashboardView),
+    MaterialRoute(page: LessonDetailView),
 // @stacked-route
   ],
   dependencies: [

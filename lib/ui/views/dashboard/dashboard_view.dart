@@ -29,12 +29,12 @@ class DashboardView extends StackedView<DashboardViewModel> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (viewModel.error != null) {
+    if (viewModel.loadError != null) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(viewModel.error!, textAlign: TextAlign.center),
+            Text(viewModel.loadError!, textAlign: TextAlign.center),
             const SizedBox(height: 12),
             FilledButton(
               onPressed: viewModel.onRefresh,
@@ -57,7 +57,7 @@ class DashboardView extends StackedView<DashboardViewModel> {
           final Lesson lesson = viewModel.lessons[index];
           return ListTile(
             title: Text(lesson.topicName),
-            onTap: null,
+            onTap: () => viewModel.openLesson(lesson),
           );
         },
       ),
