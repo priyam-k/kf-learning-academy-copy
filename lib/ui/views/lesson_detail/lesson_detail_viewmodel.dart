@@ -3,6 +3,8 @@ import 'package:video_player/video_player.dart';
 
 import '../../../models/lesson.dart';
 
+enum VideoLanguage { bangla, hindi }
+
 class LessonDetailViewModel extends BaseViewModel {
   LessonDetailViewModel({required this.lesson});
 
@@ -10,24 +12,49 @@ class LessonDetailViewModel extends BaseViewModel {
 
   VideoPlayerController? _controller;
   String? loadError;
+  VideoLanguage _language = VideoLanguage.bangla;
 
   VideoPlayerController? get controller => _controller;
   bool get isPlaying => _controller?.value.isPlaying ?? false;
+  VideoLanguage get language => _language;
 
-  Future<void> init() async {
-    final url = lesson.banglaVideoUrl.isNotEmpty
+  bool get canToggleLanguage =>
+      lesson.banglaVideoUrl.isNotEmpty && lesson.hindiVideoUrl.isNotEmpty;
+
+  Future<void> init() => _loadVideo();
+
+  Future<void> toggleLanguage() {
+    _language = _language == VideoLanguage.bangla
+        ? VideoLanguage.hindi
+        : VideoLanguage.bangla;
+    return _loadVideo();
+  }
+
+  Future<void> _loadVideo() async {
+    final url = _language == VideoLanguage.bangla
         ? lesson.banglaVideoUrl
         : lesson.hindiVideoUrl;
 
-    if (url.isEmpty) {
+    final fallbackUrl = _language == VideoLanguage.bangla
+        ? lesson.hindiVideoUrl
+        : lesson.banglaVideoUrl;
+
+    final resolvedUrl = url.isNotEmpty ? url : fallbackUrl;
+
+    if (resolvedUrl.isEmpty) {
       loadError = 'No video available for this lesson.';
       notifyListeners();
       return;
     }
 
     loadError = null;
+    _controller?.removeListener(notifyListeners);
+    _controller?.dispose();
+    _controller = null;
+
     try {
-      final controller = VideoPlayerController.networkUrl(Uri.parse(url));
+      final controller =
+          VideoPlayerController.networkUrl(Uri.parse(resolvedUrl));
       await runBusyFuture(controller.initialize());
       controller.addListener(notifyListeners);
       _controller = controller;

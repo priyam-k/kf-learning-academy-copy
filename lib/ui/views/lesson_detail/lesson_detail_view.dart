@@ -18,7 +18,18 @@ class LessonDetailView extends StackedView<LessonDetailViewModel> {
   ) {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
-      appBar: AppBar(title: Text(viewModel.lesson.topicName)),
+      appBar: AppBar(
+        title: Text(viewModel.lesson.topicName),
+        actions: [
+          if (viewModel.canToggleLanguage)
+            TextButton(
+              onPressed: viewModel.isBusy ? null : viewModel.toggleLanguage,
+              child: Text(
+                viewModel.language == VideoLanguage.bangla ? 'বাংলা' : 'हिन्दी',
+              ),
+            ),
+        ],
+      ),
       body: _body(viewModel),
       floatingActionButton: viewModel.controller != null
           ? FloatingActionButton(
