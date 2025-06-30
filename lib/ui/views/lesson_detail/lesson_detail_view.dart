@@ -21,6 +21,12 @@ class LessonDetailView extends StackedView<LessonDetailViewModel> {
       appBar: AppBar(
         title: Text(viewModel.lesson.topicName),
         actions: [
+          if (viewModel.hasWorksheet)
+            IconButton(
+              icon: const Icon(Icons.description_outlined),
+              tooltip: 'Worksheet',
+              onPressed: viewModel.openWorksheet,
+            ),
           if (viewModel.canToggleLanguage)
             TextButton(
               onPressed: viewModel.isBusy ? null : viewModel.toggleLanguage,

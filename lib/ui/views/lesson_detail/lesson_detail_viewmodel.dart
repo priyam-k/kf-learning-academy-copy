@@ -1,6 +1,9 @@
 import 'package:stacked/stacked.dart';
+import 'package:stacked_services/stacked_services.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../app/app.locator.dart';
+import '../../../app/app.router.dart';
 import '../../../models/lesson.dart';
 
 enum VideoLanguage { bangla, hindi }
@@ -9,6 +12,14 @@ class LessonDetailViewModel extends BaseViewModel {
   LessonDetailViewModel({required this.lesson});
 
   final Lesson lesson;
+  final _navigationService = locator<NavigationService>();
+
+  bool get hasWorksheet => lesson.pdfUrl.isNotEmpty;
+
+  Future<void> openWorksheet() => _navigationService.navigateToLessonPdfView(
+        pdfUrl: lesson.pdfUrl,
+        title: lesson.topicName,
+      );
 
   VideoPlayerController? _controller;
   String? loadError;
